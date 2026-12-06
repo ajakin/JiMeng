@@ -144,7 +144,7 @@ val SunsetCardGradient: Brush get() = diag(JimengThemeState.palette.card)
 // ───────────────────────── 主题包装 ─────────────────────────
 
 /** Ji·Meng 字标艺术字体（Great Vibes 书法斜体） */
-val JimengWordmarkFont = FontFamily(Font(R.font.great_vibes))
+val JimengWordmarkFont = FontFamily(Font(R.font.playfair_italic))
 
 private val JimengTypography = Typography(
     headlineLarge = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp),

@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.SpanStyle
@@ -559,34 +560,27 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
             Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // 渐变圆角徽标（JM 字母组合）
-            Box(
-                Modifier
+            // 应用图标（与桌面图标同源）
+            Image(
+                painter = painterResource(R.mipmap.ic_launcher),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
                     .size(58.dp)
                     .shadow(8.dp, RoundedCornerShape(18.dp))
                     .clip(RoundedCornerShape(18.dp))
-                    .background(SunsetButtonGradient),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "JM",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    color = Color.White
-                )
-            }
+            )
             Spacer(Modifier.width(14.dp))
             Column {
                 // 字标：Ji·Meng——首字母放大，大小写交替出节奏
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontSize = 46.sp)) { append("J") }
-                            withStyle(SpanStyle(fontSize = 36.sp)) { append("i") }
-                            withStyle(SpanStyle(fontSize = 34.sp, color = SunsetPeach)) { append("·") }
-                            withStyle(SpanStyle(fontSize = 46.sp)) { append("M") }
-                            withStyle(SpanStyle(fontSize = 36.sp)) { append("eng") }
+                            withStyle(SpanStyle(fontSize = 42.sp)) { append("J") }
+                            withStyle(SpanStyle(fontSize = 32.sp)) { append("i") }
+                            withStyle(SpanStyle(fontSize = 30.sp, color = SunsetPeach)) { append("·") }
+                            withStyle(SpanStyle(fontSize = 42.sp)) { append("M") }
+                            withStyle(SpanStyle(fontSize = 32.sp)) { append("eng") }
                         },
                         style = MaterialTheme.typography.headlineLarge.copy(
                             brush = SunsetTitleGradient,
