@@ -15,7 +15,7 @@
 
 ## 下载
 
-下载页（含 APK 安装包）：*部署完成后补充链接*
+下载页（含 APK 安装包）：https://jimeng-notes-download.app.workbuddy.host/?sharecode=SV75ELYW7O
 
 下载 APK 后，在系统提示中允许"安装未知来源应用"即可。
 
