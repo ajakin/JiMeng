@@ -1,0 +1,159 @@
+package com.jimeng.notes
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
+
+// ───────────────────────── 双主题色板 ─────────────────────────
+
+class JimengPalette(
+    val key: String,
+    val displayName: String,
+    val deep: Color,               // 主深色
+    val accent: Color,             // 辅助色
+    val warm: Color,               // 暖点缀
+    val ink: Color,                // 正文
+    val sky: List<Color>,          // 背景天幕渐变
+    val button: List<Color>,       // 按钮渐变
+    val title: List<Color>,        // 标题渐变
+    val card: List<Color>,         // 卡片渐变
+    val toolbar: Color,            // 编辑器工具栏
+    val chip: Color,               // 工具按钮底
+    val item: Color,               // 弹窗条目底
+    val colorScheme: ColorScheme
+)
+
+/** 主题一：紫粉日落 */
+val SunsetPalette = JimengPalette(
+    key = "sunset",
+    displayName = "紫粉日落",
+    deep = Color(0xFF5E3A8C),
+    accent = Color(0xFFE8749A),
+    warm = Color(0xFFFF9E80),
+    ink = Color(0xFF3A2440),
+    sky = listOf(Color(0xFFF9F1FD), Color(0xFFFCEFF4), Color(0xFFFFF3EC), Color(0xFFFFFAF6)),
+    button = listOf(Color(0xFFA98BE0), Color(0xFFF7A2C4), Color(0xFFFFCBA8)),
+    title = listOf(Color(0xFF9B76DE), Color(0xFFF492BC), Color(0xFFFFBE97)),
+    card = listOf(Color(0xFFFFFFFF), Color(0xFFFCF5F9)),
+    toolbar = Color(0xFFFBEFF5),
+    chip = Color(0xFFF2E4EC),
+    item = Color(0xFFF8EEF5),
+    colorScheme = lightColorScheme(
+        primary = Color(0xFF5E3A8C),
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFEDDDF8),
+        onPrimaryContainer = Color(0xFF3B1E5E),
+        secondary = Color(0xFFE8749A),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFFFDCE8),
+        onSecondaryContainer = Color(0xFF5E1633),
+        tertiary = Color(0xFFFF9E80),
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFFFE4D8),
+        onTertiaryContainer = Color(0xFF6B2E17),
+        background = Color(0xFFFFF7F3),
+        onBackground = Color(0xFF3A2440),
+        surface = Color(0xFFFFFBF9),
+        onSurface = Color(0xFF3A2440),
+        surfaceVariant = Color(0xFFF7E9F1),
+        onSurfaceVariant = Color(0xFF6E5166),
+        outline = Color(0xFFBC97B0),
+    )
+)
+
+/** 主题二：青柠夏日（青柠、夏天、海边、晴朗） */
+val LimePalette = JimengPalette(
+    key = "lime",
+    displayName = "青柠夏日",
+    deep = Color(0xFF1B7F79),        // 海青
+    accent = Color(0xFF7BC74D),      // 青柠
+    warm = Color(0xFFFFC845),        // 晴阳黄
+    ink = Color(0xFF21453F),         // 青墨
+    sky = listOf(Color(0xFFEAF9FF), Color(0xFFE4F6F1), Color(0xFFF1FAE6), Color(0xFFFFFEF8)),
+    // 色相单调推进：黄绿 72° → 青柠 98° → 草绿 152° → 海青 172° → 浅蓝 199°
+    button = listOf(Color(0xFFCDE575), Color(0xFF85CE5A), Color(0xFF62C99A), Color(0xFF54C6B6), Color(0xFF8ED2F2)),
+    title = listOf(Color(0xFFC2DE66), Color(0xFF74C256), Color(0xFF43BF9E), Color(0xFF35B4C0), Color(0xFF87CEF2)),
+    card = listOf(Color(0xFFFFFFFF), Color(0xFFF0FAF4)),
+    toolbar = Color(0xFFE9F6F0),
+    chip = Color(0xFFE0F0E8),
+    item = Color(0xFFEAF4EE),
+    colorScheme = lightColorScheme(
+        primary = Color(0xFF1B7F79),
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFCDEDE8),
+        onPrimaryContainer = Color(0xFF0E4541),
+        secondary = Color(0xFF7BC74D),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFE3F5D2),
+        onSecondaryContainer = Color(0xFF2E5417),
+        tertiary = Color(0xFFFFC845),
+        onTertiary = Color(0xFF5A4300),
+        tertiaryContainer = Color(0xFFFFEFC4),
+        onTertiaryContainer = Color(0xFF5A4300),
+        background = Color(0xFFF4FBF7),
+        onBackground = Color(0xFF21453F),
+        surface = Color(0xFFFCFEFB),
+        onSurface = Color(0xFF21453F),
+        surfaceVariant = Color(0xFFE2F1EB),
+        onSurfaceVariant = Color(0xFF55756D),
+        outline = Color(0xFF7FA79E),
+    )
+)
+
+// ───────────────────────── 全局主题状态 ─────────────────────────
+
+object JimengThemeState {
+    var palette by mutableStateOf(SunsetPalette)
+    var fontScale by mutableStateOf(1f)
+}
+
+// ── 兼容既有调用点的语义色访问器（随主题动态变化） ──
+val SunsetDeepPurple: Color get() = JimengThemeState.palette.deep
+val SunsetPurple: Color get() = JimengThemeState.palette.accent
+val SunsetPink: Color get() = JimengThemeState.palette.accent
+val SunsetPeach: Color get() = JimengThemeState.palette.warm
+val SunsetInk: Color get() = JimengThemeState.palette.ink
+val EditorToolbarBg: Color get() = JimengThemeState.palette.toolbar
+val EditorChipBg: Color get() = JimengThemeState.palette.chip
+val ExportItemBg: Color get() = JimengThemeState.palette.item
+
+val SunsetSkyGradient: Brush get() = Brush.verticalGradient(JimengThemeState.palette.sky)
+// 横向渐变方向按用户偏好反转：从蓝端走向黄绿端（海边 → 阳光）
+val SunsetButtonGradient: Brush get() = Brush.horizontalGradient(JimengThemeState.palette.button.asReversed())
+val SunsetTitleGradient: Brush get() = Brush.horizontalGradient(JimengThemeState.palette.title.asReversed())
+val SunsetCardGradient: Brush get() = Brush.verticalGradient(JimengThemeState.palette.card)
+
+// ───────────────────────── 主题包装 ─────────────────────────
+
+private val JimengTypography = Typography(
+    headlineLarge = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp),
+    headlineMedium = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold),
+    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 26.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 22.sp),
+)
+
+@Composable
+fun JimengTheme(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    // 字体大小：整体缩放 fontScale
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale * JimengThemeState.fontScale)
+    ) {
+        MaterialTheme(
+            colorScheme = JimengThemeState.palette.colorScheme,
+            typography = JimengTypography,
+            content = content
+        )
+    }
+}

@@ -1,0 +1,24 @@
+# Gradle / Android 构建产物
+.gradle/
+build/
+app/build/
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 本地配置（含机器路径，不入库）
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# 打包产物（APK 走下载页分发）
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# 日志
+*.log
