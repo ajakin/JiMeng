@@ -557,7 +557,7 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
     Column(modifier.fillMaxSize()) {
         // ── Logo 区：应用图标 + Ji·Meng 字标 + 副标语 ──
         Row(
-            Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 2.dp),
+            Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 1.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // 应用图标（与桌面图标同源）
@@ -609,7 +609,7 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
                 }
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
 
         if (notes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -636,7 +636,7 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
         val fmt = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 110.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 110.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             items(notes, key = { it.id }) { note ->
