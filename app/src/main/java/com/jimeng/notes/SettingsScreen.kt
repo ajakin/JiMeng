@@ -279,7 +279,7 @@ private fun ThemeCard(palette: JimengPalette, selected: Boolean, modifier: Modif
                 .height(120.dp)
                 .shadow(if (selected) 10.dp else 3.dp, RoundedCornerShape(20.dp))
                 .clip(RoundedCornerShape(20.dp))
-                .background(Brush.verticalGradient(palette.sky))
+                .background(Brush.linearGradient(palette.sky, start = androidx.compose.ui.geometry.Offset.Zero, end = androidx.compose.ui.geometry.Offset.Infinite))
         ) {
             // 渐变色带预览
             Box(
@@ -287,7 +287,7 @@ private fun ThemeCard(palette: JimengPalette, selected: Boolean, modifier: Modif
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .height(44.dp)
-                    .background(Brush.horizontalGradient(palette.button))
+                    .background(Brush.linearGradient(palette.button, start = androidx.compose.ui.geometry.Offset.Zero, end = androidx.compose.ui.geometry.Offset.Infinite))
             )
             // 选中勾
             if (selected) {
@@ -296,7 +296,7 @@ private fun ThemeCard(palette: JimengPalette, selected: Boolean, modifier: Modif
                         .align(Alignment.TopEnd)
                         .padding(10.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Brush.horizontalGradient(palette.button))
+                        .background(Brush.linearGradient(palette.button, start = androidx.compose.ui.geometry.Offset.Zero, end = androidx.compose.ui.geometry.Offset.Infinite))
                         .padding(horizontal = 11.dp, vertical = 5.dp)
                 ) { Text("✓", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
             }

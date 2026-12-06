@@ -7,6 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -79,9 +80,9 @@ val LimePalette = JimengPalette(
     warm = Color(0xFFFFC845),        // 晴阳黄
     ink = Color(0xFF21453F),         // 青墨
     sky = listOf(Color(0xFFEAF9FF), Color(0xFFE4F6F1), Color(0xFFF1FAE6), Color(0xFFFFFEF8)),
-    // 色相单调推进：黄绿 72° → 青柠 98° → 草绿 152° → 海青 172° → 浅蓝 199°
-    button = listOf(Color(0xFFCDE575), Color(0xFF85CE5A), Color(0xFF62C99A), Color(0xFF54C6B6), Color(0xFF8ED2F2)),
-    title = listOf(Color(0xFFC2DE66), Color(0xFF74C256), Color(0xFF43BF9E), Color(0xFF35B4C0), Color(0xFF87CEF2)),
+    // 渐变方向：左上 → 右下；色序 浅蓝 199° → 海青 172° → 青柠 98° → 黄绿 72°（海边走向阳光）
+    button = listOf(Color(0xFF8ED2F2), Color(0xFF54C6B6), Color(0xFF62C99A), Color(0xFF85CE5A), Color(0xFFCDE575)),
+    title = listOf(Color(0xFF87CEF2), Color(0xFF35B4C0), Color(0xFF43BF9E), Color(0xFF74C256), Color(0xFFC2DE66)),
     card = listOf(Color(0xFFFFFFFF), Color(0xFFF0FAF4)),
     toolbar = Color(0xFFE9F6F0),
     chip = Color(0xFFE0F0E8),
@@ -126,11 +127,17 @@ val EditorToolbarBg: Color get() = JimengThemeState.palette.toolbar
 val EditorChipBg: Color get() = JimengThemeState.palette.chip
 val ExportItemBg: Color get() = JimengThemeState.palette.item
 
-val SunsetSkyGradient: Brush get() = Brush.verticalGradient(JimengThemeState.palette.sky)
-// 横向渐变方向按用户偏好反转：从蓝端走向黄绿端（海边 → 阳光）
-val SunsetButtonGradient: Brush get() = Brush.horizontalGradient(JimengThemeState.palette.button.asReversed())
-val SunsetTitleGradient: Brush get() = Brush.horizontalGradient(JimengThemeState.palette.title.asReversed())
-val SunsetCardGradient: Brush get() = Brush.verticalGradient(JimengThemeState.palette.card)
+// ── 渐变统一方向：左上角 → 右下角（色序：紫粉主题 紫→黄；青柠主题 浅蓝→黄绿） ──
+// 按色表缓存 Brush，避免滚动时反复创建 shader
+private val diagCache = mutableMapOf<List<Color>, Brush>()
+private fun diag(colors: List<Color>): Brush = diagCache.getOrPut(colors) {
+    Brush.linearGradient(colors, start = Offset.Zero, end = Offset.Infinite)
+}
+
+val SunsetSkyGradient: Brush get() = diag(JimengThemeState.palette.sky)
+val SunsetButtonGradient: Brush get() = diag(JimengThemeState.palette.button)
+val SunsetTitleGradient: Brush get() = diag(JimengThemeState.palette.title)
+val SunsetCardGradient: Brush get() = diag(JimengThemeState.palette.card)
 
 // ───────────────────────── 主题包装 ─────────────────────────
 

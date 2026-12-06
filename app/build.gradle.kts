@@ -19,7 +19,9 @@ android {
 
     buildTypes {
         release {
+            // 同 debug 签名：可直接覆盖安装、不丢数据；先不开混淆保稳定
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {

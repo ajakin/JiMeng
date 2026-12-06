@@ -233,7 +233,9 @@ fun JimengApp(
     }
 
     LaunchedEffect(refreshTick) {
-        notes = NoteRepository.listNotes(context)
+        notes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            NoteRepository.listNotes(context)
+        }
     }
 
     // 每日自动备份一次（下载/jimeng/jimeng_backup_auto.zip），防卸载/更新丢数据
@@ -296,7 +298,11 @@ fun JimengApp(
         var tab by remember { mutableStateOf(0) }
         // 每次回到主页刷新列表（同步接收、设置页恢复等都可能改动数据）
         LaunchedEffect(tab) {
-            if (tab == 0) notes = NoteRepository.listNotes(context)
+            if (tab == 0) {
+                notes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    NoteRepository.listNotes(context)
+                }
+            }
         }
         // 设置页按返回先回主页，主页再按才退出
         BackHandler(enabled = tab != 0) { tab = 0 }
@@ -632,7 +638,7 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
             return
         }
 
-        val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+        val fmt = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 110.dp),
@@ -648,10 +654,12 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
 /** 玻璃感便签卡片 */
 @Composable
 fun NoteCard(note: Note, fmt: SimpleDateFormat, onClick: () -> Unit, onDelete: () -> Unit) {
+    // 摘要/时间只在便签变化时计算（避免滚动重组时反复跑）
+    val preview = remember(note.id, note.updatedAt) { note.previewText() }
+    val timeText = remember(note.updatedAt) { fmt.format(Date(note.updatedAt)) }
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(6.dp, RoundedCornerShape(22.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent)
@@ -676,19 +684,19 @@ fun NoteCard(note: Note, fmt: SimpleDateFormat, onClick: () -> Unit, onDelete: (
                         maxLines = 1
                     )
                     // 摘要：跳过与标题重复的内容（标题提取自首块时不重复显示）
-                    val preview = note.previewText()
                     if (preview.isNotEmpty()) {
                         Spacer(Modifier.height(5.dp))
                         Text(
                             preview,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            minLines = 2,
                             maxLines = 2
                         )
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        fmt.format(Date(note.updatedAt)),
+                        timeText,
                         fontSize = 11.sp,
                         color = SunsetPeach,
                         fontWeight = FontWeight.Medium
