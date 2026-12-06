@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
@@ -140,6 +142,9 @@ val SunsetTitleGradient: Brush get() = diag(JimengThemeState.palette.title)
 val SunsetCardGradient: Brush get() = diag(JimengThemeState.palette.card)
 
 // ───────────────────────── 主题包装 ─────────────────────────
+
+/** Ji·Meng 字标艺术字体（Great Vibes 书法斜体） */
+val JimengWordmarkFont = FontFamily(Font(R.font.great_vibes))
 
 private val JimengTypography = Typography(
     headlineLarge = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp),

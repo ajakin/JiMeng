@@ -582,14 +582,15 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontSize = 42.sp, fontWeight = FontWeight.Bold)) { append("J") }
-                            withStyle(SpanStyle(fontSize = 30.sp, fontWeight = FontWeight.Medium)) { append("i") }
-                            withStyle(SpanStyle(fontSize = 34.sp, fontWeight = FontWeight.Bold, color = SunsetPeach)) { append("·") }
-                            withStyle(SpanStyle(fontSize = 42.sp, fontWeight = FontWeight.Bold)) { append("M") }
-                            withStyle(SpanStyle(fontSize = 30.sp, fontWeight = FontWeight.Medium)) { append("eng") }
+                            withStyle(SpanStyle(fontSize = 46.sp)) { append("J") }
+                            withStyle(SpanStyle(fontSize = 36.sp)) { append("i") }
+                            withStyle(SpanStyle(fontSize = 34.sp, color = SunsetPeach)) { append("·") }
+                            withStyle(SpanStyle(fontSize = 46.sp)) { append("M") }
+                            withStyle(SpanStyle(fontSize = 36.sp)) { append("eng") }
                         },
                         style = MaterialTheme.typography.headlineLarge.copy(
-                            brush = SunsetTitleGradient
+                            brush = SunsetTitleGradient,
+                            fontFamily = JimengWordmarkFont
                         )
                     )
                 }
