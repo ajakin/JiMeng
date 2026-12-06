@@ -555,9 +555,9 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
         if (notes.isNotEmpty()) listState.scrollToItem(0)
     }
     Column(modifier.fillMaxSize()) {
-        // ── Logo 区：JM 徽标 + ji·meng 字标 + 副标语 ──
+        // ── Logo 区：应用图标 + Ji·Meng 字标 + 副标语 ──
         Row(
-            Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 8.dp),
+            Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // 应用图标（与桌面图标同源）
@@ -566,21 +566,21 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .size(58.dp)
-                    .shadow(8.dp, RoundedCornerShape(18.dp))
-                    .clip(RoundedCornerShape(18.dp))
+                    .size(46.dp)
+                    .shadow(5.dp, RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(14.dp))
             )
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(12.dp))
             Column {
                 // 字标：Ji·Meng——首字母放大，大小写交替出节奏
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontSize = 42.sp)) { append("J") }
-                            withStyle(SpanStyle(fontSize = 32.sp)) { append("i") }
-                            withStyle(SpanStyle(fontSize = 30.sp, color = SunsetPeach)) { append("·") }
-                            withStyle(SpanStyle(fontSize = 42.sp)) { append("M") }
-                            withStyle(SpanStyle(fontSize = 32.sp)) { append("eng") }
+                            withStyle(SpanStyle(fontSize = 34.sp)) { append("J") }
+                            withStyle(SpanStyle(fontSize = 26.sp)) { append("i") }
+                            withStyle(SpanStyle(fontSize = 24.sp, color = SunsetPeach)) { append("·") }
+                            withStyle(SpanStyle(fontSize = 34.sp)) { append("M") }
+                            withStyle(SpanStyle(fontSize = 26.sp)) { append("eng") }
                         },
                         style = MaterialTheme.typography.headlineLarge.copy(
                             brush = SunsetTitleGradient,
@@ -588,10 +588,10 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
                         )
                     )
                 }
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(1.dp))
                 Text(
                     "把便签，带在身边",
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     letterSpacing = 2.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -600,16 +600,16 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
             // 搜索按钮
             Surface(
                 onClick = onSearch,
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(15.dp),
                 color = Color.White,
                 shadowElevation = 5.dp
             ) {
-                Box(Modifier.padding(horizontal = 15.dp, vertical = 12.dp)) {
-                    Text("🔍", fontSize = 18.sp)
+                Box(Modifier.padding(horizontal = 13.dp, vertical = 10.dp)) {
+                    Text("🔍", fontSize = 17.sp)
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(8.dp))
 
         if (notes.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
