@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -33,6 +36,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -49,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.math.absoluteValue
+import kotlinx.coroutines.launch
 
 // 渐变资源已迁至 Theme.kt（随主题动态切换）
 
@@ -126,6 +132,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun JimengApp(
     startImportUri: Uri? = null,
     startShare: Pair<Int, SharePayload>? = null,
@@ -143,6 +150,7 @@ fun JimengApp(
     var showLinkDialog by remember { mutableStateOf(false) }
     var importingLink by remember { mutableStateOf(false) }
     var linkProgress by remember { mutableStateOf(0 to 0) }
+    var exportingNote by remember { mutableStateOf<Note?>(null) }
 
     fun doImport(uri: Uri) {
         runCatching {
@@ -295,8 +303,10 @@ fun JimengApp(
             highlightQuery = jumpQuery
         )
     } else {
-        // 主界面：底部导航（主页 / 设置）
-        var tab by remember { mutableStateOf(0) }
+        // 主界面：底部导航（主页 / 同步 / 设置），支持左右滑动翻页
+        val pagerState = rememberPagerState(pageCount = { 3 })
+        val scope = rememberCoroutineScope()
+        val tab = pagerState.currentPage
         // 每次回到主页刷新列表（同步接收、设置页恢复等都可能改动数据）
         LaunchedEffect(tab) {
             if (tab == 0) {
@@ -305,8 +315,10 @@ fun JimengApp(
                 }
             }
         }
-        // 设置页按返回先回主页，主页再按才退出
-        BackHandler(enabled = tab != 0) { tab = 0 }
+        // 非主页按返回先回主页，主页再按才退出
+        BackHandler(enabled = pagerState.settledPage != 0) {
+            scope.launch { pagerState.animateScrollToPage(0) }
+        }
         Box(Modifier.fillMaxSize().background(SunsetSkyGradient)) {
             Scaffold(
                 containerColor = Color.Transparent,
@@ -314,7 +326,7 @@ fun JimengApp(
                     NavigationBar(containerColor = Color.White.copy(alpha = 0.92f)) {
                         NavigationBarItem(
                             selected = tab == 0,
-                            onClick = { tab = 0 },
+                            onClick = { scope.launch { pagerState.animateScrollToPage(0) } },
                             icon = { Text("🏠", fontSize = 18.sp) },
                             label = { Text("主页") },
                             colors = NavigationBarItemDefaults.colors(
@@ -325,7 +337,7 @@ fun JimengApp(
                         )
                         NavigationBarItem(
                             selected = tab == 1,
-                            onClick = { tab = 1 },
+                            onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
                             icon = { Text("🔄", fontSize = 18.sp) },
                             label = { Text("同步") },
                             colors = NavigationBarItemDefaults.colors(
@@ -336,7 +348,7 @@ fun JimengApp(
                         )
                         NavigationBarItem(
                             selected = tab == 2,
-                            onClick = { tab = 2 },
+                            onClick = { scope.launch { pagerState.animateScrollToPage(2) } },
                             icon = { Text("⚙", fontSize = 18.sp) },
                             label = { Text("设置") },
                             colors = NavigationBarItemDefaults.colors(
@@ -395,26 +407,50 @@ fun JimengApp(
                     }
                 }
             ) { padding ->
-                if (tab == 0) {
-                    NoteList(
-                        notes = notes,
-                        modifier = Modifier.padding(padding),
-                        onOpen = { viewing = it; jumpBlock = -1; jumpQuery = "" },
-                        onDelete = {
-                            NoteRepository.deleteNote(context, it.id)
-                            refreshTick++
-                        },
-                        onSearch = { searching = true }
-                    )
-                } else if (tab == 1) {
-                    Box(Modifier.padding(padding)) {
-                        SyncScreen()
-                    }
-                } else {
-                    Box(Modifier.padding(padding)) {
-                        SettingsScreen(onDataChanged = { refreshTick++ })
+                // 三页左右滑动切换：跟手翻页 + 离页景深淡出
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.padding(padding).fillMaxSize()
+                ) { page ->
+                    Box(
+                        Modifier.fillMaxSize().graphicsLayer {
+                            // 当前页满亮满大，邻页随偏移轻微缩小变淡（翻页时有纵深感）
+                            val d = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
+                                .absoluteValue.coerceIn(0f, 1f)
+                            alpha = 1f - 0.35f * d
+                            val s = 1f - 0.05f * d
+                            scaleX = s
+                            scaleY = s
+                        }
+                    ) {
+                        when (page) {
+                            0 -> NoteList(
+                                notes = notes,
+                                modifier = Modifier.fillMaxSize(),
+                                onOpen = { viewing = it; jumpBlock = -1; jumpQuery = "" },
+                                onDelete = {
+                                    NoteRepository.deleteNote(context, it.id)
+                                    refreshTick++
+                                },
+                                onSearch = { searching = true },
+                                onExport = { exportingNote = it }
+                            )
+                            1 -> SyncScreen()
+                            else -> SettingsScreen(onDataChanged = { refreshTick++ })
+                        }
                     }
                 }
+            }
+
+            // 卡片「⋯」菜单的导出弹窗
+            exportingNote?.let { note ->
+                ExportFormatDialog(
+                    onDismiss = { exportingNote = null },
+                    onPick = { fmt ->
+                        exportingNote = null
+                        exportAndShare(context, note, fmt)
+                    }
+                )
             }
 
             // 链接导入弹窗（支持多条批量，解析中可随时取消）
@@ -548,7 +584,7 @@ fun SunsetImportButton(onClick: () -> Unit) {
 }
 
 @Composable
-fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) -> Unit, onDelete: (Note) -> Unit, onSearch: () -> Unit = {}) {
+fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) -> Unit, onDelete: (Note) -> Unit, onSearch: () -> Unit = {}, onExport: (Note) -> Unit = {}) {
     val listState = rememberLazyListState()
     // 新便签插入顶部时 LazyColumn 会按 key 锚定旧视口，需主动滚回顶部
     LaunchedEffect(notes.firstOrNull()?.id) {
@@ -640,7 +676,7 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             items(notes, key = { it.id }) { note ->
-                NoteCard(note, fmt, onClick = { onOpen(note) }, onDelete = { onDelete(note) })
+                NoteCard(note, fmt, onClick = { onOpen(note) }, onDelete = { onDelete(note) }, onExport = { onExport(note) })
             }
         }
     }
@@ -648,10 +684,11 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
 
 /** 玻璃感便签卡片 */
 @Composable
-fun NoteCard(note: Note, fmt: SimpleDateFormat, onClick: () -> Unit, onDelete: () -> Unit) {
+fun NoteCard(note: Note, fmt: SimpleDateFormat, onClick: () -> Unit, onDelete: () -> Unit, onExport: () -> Unit = {}) {
     // 摘要/时间只在便签变化时计算（避免滚动重组时反复跑）
     val preview = remember(note.id, note.updatedAt) { note.previewText() }
     val timeText = remember(note.updatedAt) { fmt.format(Date(note.updatedAt)) }
+    var menuOpen by remember { mutableStateOf(false) }
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -697,8 +734,23 @@ fun NoteCard(note: Note, fmt: SimpleDateFormat, onClick: () -> Unit, onDelete: (
                         fontWeight = FontWeight.Medium
                     )
                 }
-                TextButton(onClick = onDelete) {
-                    Text("删除", color = MaterialTheme.colorScheme.outline, fontSize = 13.sp)
+                // 更多操作：二级菜单收纳 删除/导出，防误触
+                Box {
+                    TextButton(onClick = { menuOpen = true }) {
+                        Text("⋯", color = MaterialTheme.colorScheme.outline, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("导出", color = SunsetInk) },
+                            leadingIcon = { Text("📤", fontSize = 15.sp) },
+                            onClick = { menuOpen = false; onExport() }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("删除", color = Color(0xFFD3455B)) },
+                            leadingIcon = { Text("🗑", fontSize = 15.sp) },
+                            onClick = { menuOpen = false; onDelete() }
+                        )
+                    }
                 }
             }
         }
@@ -752,43 +804,8 @@ fun NoteViewer(
     fun doExport(fmt: String) {
         showExportDialog = false
         exporting = true
-        runCatching {
-            val result = when (fmt) {
-                "pdf" -> ExportManager.exportPdf(context, note)
-                "md" -> ExportManager.exportMarkdown(context, note)
-                else -> ExportManager.exportDocx(context, note)
-            }
-            result
-        }.onSuccess { result ->
-            exporting = false
-            Toast.makeText(context, "已导出：${result.fileName}", Toast.LENGTH_SHORT).show()
-            // 拉起系统分享，直接发微信/QQ
-            // 用 FileProvider 缓存副本分享：分享面板显示文件名而非 MediaStore 数字 ID
-            val shareUri: Uri = runCatching {
-                val cacheFile = java.io.File(context.cacheDir, result.fileName)
-                context.contentResolver.openInputStream(result.uri)?.use { ins ->
-                    cacheFile.outputStream().use { ins.copyTo(it) }
-                }
-                androidx.core.content.FileProvider.getUriForFile(
-                    context, "${context.packageName}.fileprovider", cacheFile
-                )
-            }.getOrDefault(result.uri)
-            val share = Intent(Intent.ACTION_SEND).apply {
-                type = result.mime
-                putExtra(Intent.EXTRA_STREAM, shareUri)
-                putExtra(Intent.EXTRA_SUBJECT, result.fileName)
-                putExtra(Intent.EXTRA_TITLE, result.fileName)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                clipData = android.content.ClipData.newRawUri(result.fileName, shareUri)
-            }
-            context.startActivity(Intent.createChooser(share, "分享便签"))
-        }.onFailure {
-            exporting = false
-            runCatching {
-                java.io.File(context.filesDir, "last_error.log").writeText(it.stackTraceToString())
-            }
-            Toast.makeText(context, "导出失败：${it}", Toast.LENGTH_LONG).show()
-        }
+        exportAndShare(context, note, fmt)
+        exporting = false
     }
 
     Box(Modifier.fillMaxSize().background(SunsetSkyGradient)) {
@@ -945,27 +962,9 @@ fun NoteViewer(
 
         // 导出格式选择弹窗
         if (showExportDialog) {
-            AlertDialog(
-                onDismissRequest = { showExportDialog = false },
-                shape = RoundedCornerShape(24.dp),
-                title = {
-                    Text("导出便签", fontWeight = FontWeight.Bold, color = SunsetInk)
-                },
-                text = {
-                    Column {
-                        Text("选择格式（保存到 下载/jimeng/ 并可分享）",
-                            fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(14.dp))
-                        ExportFormatItem("📄  Word (.docx)", "保格式保图片，微信可直接发") { doExport("docx") }
-                        ExportFormatItem("📕  PDF", "排版固定，适合打印与存档") { doExport("pdf") }
-                        ExportFormatItem("📝  Markdown (.md)", "图片内嵌，纯文本友好") { doExport("md") }
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showExportDialog = false }) {
-                        Text("取消", color = MaterialTheme.colorScheme.outline)
-                    }
-                }
+            ExportFormatDialog(
+                onDismiss = { showExportDialog = false },
+                onPick = { doExport(it) }
             )
         }
 
@@ -998,5 +997,69 @@ private fun ExportFormatItem(title: String, desc: String, onClick: () -> Unit) {
             Spacer(Modifier.height(3.dp))
             Text(desc, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+/** 导出格式选择弹窗（详情页与列表卡片共用） */
+@Composable
+fun ExportFormatDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(24.dp),
+        title = {
+            Text("导出便签", fontWeight = FontWeight.Bold, color = SunsetInk)
+        },
+        text = {
+            Column {
+                Text("选择格式（保存到 下载/jimeng/ 并可分享）",
+                    fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(14.dp))
+                ExportFormatItem("📄  Word (.docx)", "保格式保图片，微信可直接发") { onPick("docx") }
+                ExportFormatItem("📕  PDF", "排版固定，适合打印与存档") { onPick("pdf") }
+                ExportFormatItem("📝  Markdown (.md)", "图片内嵌，纯文本友好") { onPick("md") }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("取消", color = MaterialTheme.colorScheme.outline)
+            }
+        }
+    )
+}
+
+/** 导出便签并拉起系统分享（详情页与列表卡片共用） */
+fun exportAndShare(context: android.content.Context, note: Note, fmt: String) {
+    runCatching {
+        when (fmt) {
+            "pdf" -> ExportManager.exportPdf(context, note)
+            "md" -> ExportManager.exportMarkdown(context, note)
+            else -> ExportManager.exportDocx(context, note)
+        }
+    }.onSuccess { result ->
+        Toast.makeText(context, "已导出：${result.fileName}", Toast.LENGTH_SHORT).show()
+        // 用 FileProvider 缓存副本分享：分享面板显示文件名而非 MediaStore 数字 ID
+        val shareUri: Uri = runCatching {
+            val cacheFile = java.io.File(context.cacheDir, result.fileName)
+            context.contentResolver.openInputStream(result.uri)?.use { ins ->
+                cacheFile.outputStream().use { ins.copyTo(it) }
+            }
+            androidx.core.content.FileProvider.getUriForFile(
+                context, "${context.packageName}.fileprovider", cacheFile
+            )
+        }.getOrDefault(result.uri)
+        val share = Intent(Intent.ACTION_SEND).apply {
+            type = result.mime
+            putExtra(Intent.EXTRA_STREAM, shareUri)
+            putExtra(Intent.EXTRA_SUBJECT, result.fileName)
+            putExtra(Intent.EXTRA_TITLE, result.fileName)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            clipData = android.content.ClipData.newRawUri(result.fileName, shareUri)
+        }
+        context.startActivity(Intent.createChooser(share, "分享便签"))
+    }.onFailure {
+        runCatching {
+            java.io.File(context.filesDir, "last_error.log").writeText(it.stackTraceToString())
+        }
+        Toast.makeText(context, "导出失败：${it}", Toast.LENGTH_LONG).show()
     }
 }
