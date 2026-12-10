@@ -61,7 +61,7 @@ fun SyncScreen() {
         // ── 设备信息卡：IP + 端口 ──
         Card(
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.8f))
+            colors = CardDefaults.cardColors(containerColor = PaletteSurface.copy(alpha = 0.8f))
         ) {
             Column(Modifier.padding(18.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -82,7 +82,7 @@ fun SyncScreen() {
                         modifier = Modifier
                             .width(110.dp)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0x11000000))
+                            .background(InputFieldBg)
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
@@ -110,7 +110,7 @@ fun SyncScreen() {
                 val checked = note.id in selectedIds
                 Card(
                     shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.7f)),
+                    colors = CardDefaults.cardColors(containerColor = PaletteSurface.copy(alpha = 0.7f)),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp)
@@ -178,7 +178,7 @@ fun SyncScreen() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color(0x11000000))
+                    .background(InputFieldBg)
                     .padding(14.dp),
                 decorationBox = { inner ->
                     if (slaveIp.isEmpty()) {
@@ -223,7 +223,7 @@ fun SyncScreen() {
             Spacer(Modifier.height(16.dp))
             Card(
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.7f))
+                colors = CardDefaults.cardColors(containerColor = PaletteSurface.copy(alpha = 0.7f))
             ) {
                 Text(
                     statusText,
@@ -240,7 +240,7 @@ fun SyncScreen() {
 @Composable
 private fun RoleChip(text: String, active: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val bg = if (active) Modifier.background(SunsetButtonGradient, RoundedCornerShape(16.dp))
-    else Modifier.background(Color.White.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+    else Modifier.background(PaletteSurface.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
     Box(
         bg
             .clip(RoundedCornerShape(16.dp))

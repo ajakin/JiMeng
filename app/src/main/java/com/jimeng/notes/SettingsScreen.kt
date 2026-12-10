@@ -39,6 +39,7 @@ object SettingsStore {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         JimengThemeState.palette = when (sp.getString(K_THEME, "sunset")) {
             "lime" -> LimePalette
+            "aurora" -> AuroraPalette
             else -> SunsetPalette
         }
         JimengThemeState.fontScale = sp.getFloat(K_FONT, 1f)
@@ -95,7 +96,7 @@ fun SettingsScreen(onDataChanged: () -> Unit = {}) {
         // ── 主题 ──
         SettingSectionTitle("主题")
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ThemeCard(
                 palette = SunsetPalette,
                 selected = themeKey == "sunset",
@@ -106,6 +107,11 @@ fun SettingsScreen(onDataChanged: () -> Unit = {}) {
                 selected = themeKey == "lime",
                 modifier = Modifier.weight(1f)
             ) { apply(LimePalette, fontScale) }
+            ThemeCard(
+                palette = AuroraPalette,
+                selected = themeKey == "aurora",
+                modifier = Modifier.weight(1f)
+            ) { apply(AuroraPalette, fontScale) }
         }
 
         Spacer(Modifier.height(30.dp))
@@ -115,14 +121,14 @@ fun SettingsScreen(onDataChanged: () -> Unit = {}) {
         Spacer(Modifier.height(12.dp))
         Card(
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.75f))
+            colors = CardDefaults.cardColors(containerColor = PaletteSurface.copy(alpha = 0.75f))
         ) {
             Column(Modifier.padding(18.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FontSizes.forEach { (label, scale, _) ->
                         val active = fontScale == scale
                         val bgMod = if (active) Modifier.background(SunsetButtonGradient, RoundedCornerShape(14.dp))
-                        else Modifier.background(Color(0x11000000), RoundedCornerShape(14.dp))
+                        else Modifier.background(InputFieldBg, RoundedCornerShape(14.dp))
                         Box(
                             bgMod
                                 .fillMaxWidth()
@@ -163,7 +169,7 @@ fun SettingsScreen(onDataChanged: () -> Unit = {}) {
         Spacer(Modifier.height(12.dp))
         Card(
             shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.75f))
+            colors = CardDefaults.cardColors(containerColor = PaletteSurface.copy(alpha = 0.75f))
         ) {
             Column(Modifier.padding(18.dp)) {
                 Text("jimeng", fontWeight = FontWeight.Bold, color = SunsetDeepPurple)
@@ -209,7 +215,7 @@ private fun DataBackupCard(onDataChanged: () -> Unit) {
 
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.75f))
+        colors = CardDefaults.cardColors(containerColor = PaletteSurface.copy(alpha = 0.75f))
     ) {
         Column(Modifier.padding(18.dp)) {
             Text(
@@ -247,11 +253,11 @@ private fun DataBackupCard(onDataChanged: () -> Unit) {
                         Text(if (busy) "处理中…" else "备份全部便签", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
-                // 恢复（次操作，白底）
+                // 恢复（次操作，表面底）
                 Surface(
                     onClick = { if (!busy) restorePicker.launch(arrayOf("application/zip", "*/*")) },
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = PaletteSurface,
                     shadowElevation = 3.dp
                 ) {
                     Box(Modifier.padding(horizontal = 18.dp, vertical = 10.dp)) {

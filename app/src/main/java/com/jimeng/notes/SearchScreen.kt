@@ -146,7 +146,7 @@ fun SearchScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Card(
                     shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = PaletteSurface),
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                     modifier = Modifier.weight(1f)
                 ) {
@@ -238,7 +238,7 @@ private fun SearchHitCard(hit: SearchHit, query: String, onClick: () -> Unit) {
     val (snippet, s, e) = snippetFor(text, hit.matchStart, hit.matchEnd)
     Card(
         shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.88f)),
+        colors = CardDefaults.cardColors(containerColor = PaletteSurface.copy(alpha = 0.88f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
         modifier = Modifier
             .fillMaxWidth()

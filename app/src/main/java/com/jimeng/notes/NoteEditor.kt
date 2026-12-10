@@ -483,7 +483,7 @@ private fun EditorToolbar(
     onAddBlock: () -> Unit,
     onDeleteBlock: () -> Unit
 ) {
-    Surface(color = Color(0xFFFBEFF5), shadowElevation = 12.dp) {
+    Surface(color = EditorToolbarBg, shadowElevation = 12.dp) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),
@@ -520,13 +520,13 @@ private fun selItal(tb: EditBlock.Text): Boolean {
     else (a until b).all { tb.tb.italArr.getOrElse(it) { false } }
 }
 
-/** 顶栏历史按钮：白底胶囊，不可用时变灰 */
+/** 顶栏历史按钮：表面色胶囊，不可用时变灰 */
 @Composable
 private fun HistoryChip(text: String, enabled: Boolean, onClick: () -> Unit) {
     Surface(
         onClick = { if (enabled) onClick() },
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
+        color = PaletteSurface,
         shadowElevation = if (enabled) 3.dp else 0.dp,
         modifier = Modifier.alpha(if (enabled) 1f else 0.35f)
     ) {
@@ -539,7 +539,7 @@ private fun HistoryChip(text: String, enabled: Boolean, onClick: () -> Unit) {
 @Composable
 private fun ToolChip(text: String, active: Boolean = false, onClick: () -> Unit) {
     val bg = if (active) Modifier.background(SunsetButtonGradient, RoundedCornerShape(12.dp))
-    else Modifier.background(Color(0xFFF2E4EC), RoundedCornerShape(12.dp))
+    else Modifier.background(EditorChipBg, RoundedCornerShape(12.dp))
     Box(
         bg
             .clip(RoundedCornerShape(12.dp))

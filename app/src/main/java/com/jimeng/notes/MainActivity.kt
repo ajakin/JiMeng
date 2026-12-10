@@ -323,7 +323,7 @@ fun JimengApp(
             Scaffold(
                 containerColor = Color.Transparent,
                 bottomBar = {
-                    NavigationBar(containerColor = Color.White.copy(alpha = 0.92f)) {
+                    NavigationBar(containerColor = PaletteSurface.copy(alpha = 0.92f)) {
                         NavigationBarItem(
                             selected = tab == 0,
                             onClick = { scope.launch { pagerState.animateScrollToPage(0) } },
@@ -366,7 +366,7 @@ fun JimengApp(
                             Surface(
                                 onClick = { showLinkDialog = true },
                                 shape = RoundedCornerShape(26.dp),
-                                color = Color.White,
+                                color = PaletteSurface,
                                 shadowElevation = 6.dp
                             ) {
                                 Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -378,7 +378,7 @@ fun JimengApp(
                             Surface(
                                 onClick = { picker.launch(arrayOf("*/*")) },
                                 shape = RoundedCornerShape(26.dp),
-                                color = Color.White,
+                                color = PaletteSurface,
                                 shadowElevation = 6.dp
                             ) {
                                 Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -528,7 +528,7 @@ private fun LinkImportDialog(
                             .fillMaxWidth()
                             .height(130.dp)
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0x11000000))
+                            .background(InputFieldBg)
                             .verticalScroll(rememberScrollState())
                             .padding(14.dp),
                         decorationBox = { inner ->
@@ -637,7 +637,7 @@ fun NoteList(notes: List<Note>, modifier: Modifier = Modifier, onOpen: (Note) ->
             Surface(
                 onClick = onSearch,
                 shape = RoundedCornerShape(15.dp),
-                color = Color.White,
+                color = PaletteSurface,
                 shadowElevation = 5.dp
             ) {
                 Box(Modifier.padding(horizontal = 13.dp, vertical = 10.dp)) {
@@ -851,7 +851,7 @@ fun NoteViewer(
                         Surface(
                             onClick = { showExportDialog = true },
                             shape = RoundedCornerShape(18.dp),
-                            color = Color.White,
+                            color = PaletteSurface,
                             shadowElevation = 3.dp,
                             modifier = Modifier.padding(end = 16.dp)
                         ) {
@@ -990,7 +990,7 @@ private fun ExportFormatItem(title: String, desc: String, onClick: () -> Unit) {
             .padding(vertical = 5.dp)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF8EEF5))
+        colors = CardDefaults.cardColors(containerColor = ExportItemBg)
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = SunsetDeepPurple)

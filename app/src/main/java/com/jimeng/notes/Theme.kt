@@ -3,6 +3,7 @@ package com.jimeng.notes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.Brush
@@ -32,6 +33,8 @@ class JimengPalette(
     val toolbar: Color,            // 编辑器工具栏
     val chip: Color,               // 工具按钮底
     val item: Color,               // 弹窗条目底
+    val surface: Color,            // 白底按钮/导航栏表面
+    val field: Color,              // 输入框底
     val colorScheme: ColorScheme
 )
 
@@ -50,6 +53,8 @@ val SunsetPalette = JimengPalette(
     toolbar = Color(0xFFFBEFF5),
     chip = Color(0xFFF2E4EC),
     item = Color(0xFFF8EEF5),
+    surface = Color.White,
+    field = Color(0x11000000),
     colorScheme = lightColorScheme(
         primary = Color(0xFF5E3A8C),
         onPrimary = Color.White,
@@ -89,6 +94,8 @@ val LimePalette = JimengPalette(
     toolbar = Color(0xFFE9F6F0),
     chip = Color(0xFFE0F0E8),
     item = Color(0xFFEAF4EE),
+    surface = Color.White,
+    field = Color(0x11000000),
     colorScheme = lightColorScheme(
         primary = Color(0xFF1B7F79),
         onPrimary = Color.White,
@@ -112,6 +119,49 @@ val LimePalette = JimengPalette(
     )
 )
 
+/** 主题三：暗夜极光（深空夜幕 + 极光色——暗色不纯黑，天幕有色相漂移、按钮为极光弧） */
+val AuroraPalette = JimengPalette(
+    key = "aurora",
+    displayName = "暗夜极光",
+    deep = Color(0xFFA78BFA),        // 极光紫（暗底主文字/强调）
+    accent = Color(0xFF5EEAD4),      // 极光青
+    warm = Color(0xFFFBBF77),        // 暖琥珀
+    ink = Color(0xFFECEAF7),         // 星雾白（正文）
+    // 天幕：深空蓝 → 午夜靛 → 星云紫，底角沉入梅紫（不是死黑）
+    sky = listOf(Color(0xFF0B0E26), Color(0xFF141640), Color(0xFF1E1B4E), Color(0xFF2A1D4A)),
+    // 极光弧：青 → 靛 → 紫 → 粉
+    button = listOf(Color(0xFF67E8F9), Color(0xFF818CF8), Color(0xFFC084FC), Color(0xFFF472B6)),
+    title = listOf(Color(0xFFA5F3FC), Color(0xFFA5B4FC), Color(0xFFD8B4FE), Color(0xFFF9A8D4)),
+    // 暗玻璃卡片：比天幕轻一档的蓝紫玻璃
+    card = listOf(Color(0xFF1A1F40), Color(0xFF22264E), Color(0xFF2A2350)),
+    toolbar = Color(0xFF1C2142),
+    chip = Color(0xFF272D55),
+    item = Color(0xFF242A50),
+    surface = Color(0xFF20264A),
+    field = Color(0x2EFFFFFF),
+    colorScheme = darkColorScheme(
+        primary = Color(0xFFA78BFA),
+        onPrimary = Color(0xFF1B1240),
+        primaryContainer = Color(0xFF3B2F70),
+        onPrimaryContainer = Color(0xFFE6DDFF),
+        secondary = Color(0xFF5EEAD4),
+        onSecondary = Color(0xFF073B36),
+        secondaryContainer = Color(0xFF1D4B47),
+        onSecondaryContainer = Color(0xFFB2F5EA),
+        tertiary = Color(0xFFFBBF77),
+        onTertiary = Color(0xFF45310A),
+        tertiaryContainer = Color(0xFF5C4312),
+        onTertiaryContainer = Color(0xFFFFE1A8),
+        background = Color(0xFF0B0E26),
+        onBackground = Color(0xFFECEAF7),
+        surface = Color(0xFF12162F),
+        onSurface = Color(0xFFECEAF7),
+        surfaceVariant = Color(0xFF232849),
+        onSurfaceVariant = Color(0xFFA9A4CC),
+        outline = Color(0xFF6F6A99),
+    )
+)
+
 // ───────────────────────── 全局主题状态 ─────────────────────────
 
 object JimengThemeState {
@@ -128,6 +178,8 @@ val SunsetInk: Color get() = JimengThemeState.palette.ink
 val EditorToolbarBg: Color get() = JimengThemeState.palette.toolbar
 val EditorChipBg: Color get() = JimengThemeState.palette.chip
 val ExportItemBg: Color get() = JimengThemeState.palette.item
+val PaletteSurface: Color get() = JimengThemeState.palette.surface
+val InputFieldBg: Color get() = JimengThemeState.palette.field
 
 // ── 渐变统一方向：左上角 → 右下角（色序：紫粉主题 紫→黄；青柠主题 浅蓝→黄绿） ──
 // 按色表缓存 Brush，避免滚动时反复创建 shader
